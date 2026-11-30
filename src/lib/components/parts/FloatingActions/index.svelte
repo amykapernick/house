@@ -13,11 +13,13 @@
 
 	let {
 		commandPaletteOpen = $bindable(false),
+		commandPaletteQuery = $bindable(``),
 		focusTimerOpen = $bindable(false),
 		menuItems,
 		isAuthenticated,
 	}: {
 		commandPaletteOpen?: boolean;
+		commandPaletteQuery?: string;
 		focusTimerOpen?: boolean;
 		menuItems: MenuItem[];
 		isAuthenticated: boolean;
@@ -95,6 +97,7 @@
 
 <CommandPalette
 	bind:open={commandPaletteOpen}
+	bind:initialQuery={commandPaletteQuery}
 	{menuItems}
 	{isAuthenticated}
 />

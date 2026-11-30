@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseDeepSearch } from './commandPaletteSearch';
+import { getPaletteLinkQuery, parseDeepSearch, stripPaletteLink } from './commandPaletteSearch';
 
 describe(`parseDeepSearch`, () => {
 	it(`returns null for plain queries`, () => {
@@ -37,5 +37,26 @@ describe(`parseDeepSearch`, () => {
 
 	it(`trims surrounding whitespace`, () => {
 		expect(parseDeepSearch(`  /s   /budget   nappies  `)).toEqual({ scope: `Budget`, term: `nappies` });
+	});
+});
+
+describe(`palette links`, () => {
+	const base = `https://example.com`;
+
+	it(`ignores URLs that don't ask for the palette`, () => {
+		expect(getPaletteLinkQuery(new URL(`${base}/search?q=milk`))).toBeNull();
+	});
+
+	it(`opens empty without a query`, () => {
+		expect(getPaletteLinkQuery(new URL(`${base}/?palette=1`))).toBe(``);
+	});
+
+	it(`decodes the prefilled query`, () => {
+		expect(getPaletteLinkQuery(new URL(`${base}/?palette=1&q=%2Ftask%20Mum%20%26%20Dad%20%7C%20tomorrow`))).toBe(`/task Mum & Dad | tomorrow`);
+	});
+
+	it(`strips only its own params`, () => {
+		expect(stripPaletteLink(new URL(`${base}/?palette=1&q=milk`))).toBe(`/`);
+		expect(stripPaletteLink(new URL(`${base}/tasks?palette=1&q=milk&view=all#today`))).toBe(`/tasks?view=all#today`);
 	});
 });

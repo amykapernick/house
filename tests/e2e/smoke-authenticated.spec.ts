@@ -53,6 +53,15 @@ test(`search shows results for a query passed in the URL`, async ({ page }) => {
 	await expect(page.getByRole(`main`).getByRole(`link`, { name: `Budget` })).toBeVisible();
 });
 
+test(`a palette link opens the palette prefilled without submitting it`, async ({ page }) => {
+	// "/s budget" rather than "/task ..." so a stray Enter could never add a real task.
+	await page.goto(`/tasks?palette=1&q=${encodeURIComponent(`/s budget`)}`);
+	const input = page.getByRole(`textbox`, { name: /Search pages and recipes/ });
+	await expect(input).toHaveValue(`/s budget`);
+	await expect(input).toBeFocused();
+	await expect(page).toHaveURL(/\/tasks$/);
+});
+
 test(`colours renders swatches and Edit/Discard never triggers a save`, async ({ page }) => {
 	await page.goto(`/design/colours`);
 	await expect(page.getByRole(`heading`, { level: 1, name: `Colours` })).toBeVisible();

@@ -6,6 +6,7 @@
 	import { page } from '$app/state';
 	import { initClerk, isAuthenticated, clerkLoaded } from '$lib/auth';
 	import { routeRequiresAuth, menuItems } from '$lib/navigation';
+	import { getPaletteLinkQuery, stripPaletteLink } from '$utils/commandPaletteSearch';
 	import { recordPageVisit } from '$utils/recentPages';
 	import { isOnline } from '$utils/online';
 	import { replayQueuedCompletions } from '$utils/completeTask';
@@ -19,6 +20,8 @@
 	let { children } = $props();
 
 	let commandPaletteOpen = $state(false);
+	let commandPaletteQuery = $state(``);
+	let pendingPaletteQuery = $state<string | null>(null);
 	let focusTimerOpen = $state(false);
 
 	// Mobile has no Cmd/Ctrl+K, so a swipe-down from the very top of the page opens
@@ -118,7 +121,20 @@
 	}
 
 	afterNavigate(({ to }) => {
-		if (to) recordPageVisit(to.url.pathname);
+		if (!to) return;
+		recordPageVisit(to.url.pathname);
+		const paletteQuery = getPaletteLinkQuery(to.url);
+		if (paletteQuery !== null) pendingPaletteQuery = paletteQuery;
+	});
+
+	// Waits for Clerk, as the palette only loads its data once, when it opens.
+	$effect(() => {
+		if (!$clerkLoaded || pendingPaletteQuery === null) return;
+		commandPaletteQuery = pendingPaletteQuery;
+		pendingPaletteQuery = null;
+		commandPaletteOpen = true;
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- the current URL minus the palette's params
+		goto(stripPaletteLink(page.url), { replaceState: true, keepFocus: true, noScroll: true });
 	});
 
 	$effect(() => {
@@ -149,6 +165,7 @@
 
 <FloatingActions
 	bind:commandPaletteOpen
+	bind:commandPaletteQuery
 	bind:focusTimerOpen
 	{menuItems}
 	isAuthenticated={$isAuthenticated}

@@ -36,11 +36,14 @@
 		menuItems,
 		isAuthenticated,
 		open = $bindable(false),
+		initialQuery = $bindable(``),
 		class: className = '',
 	}: {
 		menuItems: MenuItem[];
 		isAuthenticated: boolean;
 		open?: boolean;
+		/** Prefills the next open, then resets. */
+		initialQuery?: string;
 		class?: string;
 	} = $props();
 
@@ -542,7 +545,8 @@
 	$effect(() => {
 		if (!dialogEl) return;
 		if (open && !dialogEl.open) {
-			query = ``;
+			query = initialQuery;
+			initialQuery = ``;
 			activeIndex = 0;
 			recipeResults = [];
 			recentLinks = getRecentPages();

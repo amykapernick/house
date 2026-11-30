@@ -40,4 +40,22 @@ export function parseDeepSearch(query: string): DeepSearchMatch | null {
 	return { scope: null, term: rest.toLowerCase() };
 }
 
+// `/?palette=1&q=...` on any page opens the palette prefilled, so something outside
+// the app (e.g. a launcher opening the installed PWA) can link straight to it.
+// Null when the URL doesn't ask for the palette. Prefill only - nothing is submitted.
+export function getPaletteLinkQuery(url: URL): string | null {
+	if (!url.searchParams.has(`palette`)) return null;
+	return url.searchParams.get(`q`) ?? ``;
+}
+
+// The same URL without the palette's own params, so a reload or back
+// navigation doesn't open it again.
+export function stripPaletteLink(url: URL): string {
+	const params = new URLSearchParams(url.search);
+	params.delete(`palette`);
+	params.delete(`q`);
+	const search = params.toString();
+	return `${url.pathname}${search ? `?${search}` : ``}${url.hash}`;
+}
+
 // TODO: Add actual search page to allow viewing all results in more depth
