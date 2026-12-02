@@ -6,7 +6,7 @@
 	import { resolve } from '$app/paths';
 	import { DATE_FORMATS } from '$utils/dateFormats';
 	import { isAuthenticated } from '$lib/auth';
-	import { fetchGiftsOverview, fetchGiftPerson, fetchPastOccasions, giftMutation } from '$utils/gifts';
+	import { fetchGiftsOverview, fetchGiftPerson, fetchPastOccasions, giftMutation, setPurchaseStatus } from '$utils/gifts';
 	import { getPageTitle } from '$utils/pageTitle';
 	import Title from '$parts/Title/index.svelte';
 	import Tabs from '$parts/Tabs/index.svelte';
@@ -196,7 +196,7 @@
 	}
 
 	function claimItem(item: GiftWishlistItem) {
-		openPurchase({ personId: item.personId, title: item.title, url: item.url, ...defaultsFor(item.personId) }, item.id);
+		openPurchase({ personId: item.personId, title: item.title, url: item.url, notes: item.notes, ...defaultsFor(item.personId) }, item.id);
 	}
 
 	function buyIdea(idea: GiftIdea) {
@@ -222,6 +222,16 @@
 		openPurchase({ ...purchase });
 	}
 
+	// One tap on a gift's box: shows the new status straight away, then saves it (and puts it
+	// back if that fails).
+	async function setStatus(purchase: GiftPurchase, status: string) {
+		const previous = purchase.status;
+		purchase.status = status;
+		const result = await setPurchaseStatus(purchase, status);
+		if (!result.success) purchase.status = previous;
+		afterSave(result.success ? null : result.message);
+	}
+
 	function openHistoryEntry(entry: GiftHistoryEntry) {
 		if (entry.purchase) {
 			editPurchase(entry.purchase);
@@ -231,6 +241,7 @@
 			personId: entry.personId,
 			title: entry.title,
 			url: entry.url,
+			notes: entry.notes,
 			wishlistItemId: entry.wishlistItemId,
 			wishlistClaimId: entry.wishlistClaimId,
 			...defaultsFor(entry.personId),
@@ -247,6 +258,7 @@
 				personId: entry.personId,
 				title: entry.title,
 				url: entry.url,
+				notes: entry.notes,
 				occasionId: occasion.id,
 				status: `claimed`,
 				wishlistItemId: entry.wishlistItemId,
@@ -268,6 +280,7 @@
 					onEdit={() => openOccasion(occasion)}
 					onAddPurchase={(personId) => addGift(occasion, personId)}
 					onEditPurchase={editPurchase}
+					onSetStatus={setStatus}
 				/>
 			{/each}
 		</div>

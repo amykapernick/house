@@ -21,6 +21,7 @@
 </script>
 
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import Modal from '$parts/Modal/index.svelte';
 	import type { ModalAction } from '$parts/Modal/index.svelte';
 	import Select from '$parts/Select/index.svelte';
@@ -69,6 +70,11 @@
 	let wishlistLoading = $state(false);
 
 	// Reset the form from the draft each time the modal opens.
+	// What the form opened with, to ask before closing with changes unsaved.
+	const snapshot = () => JSON.stringify([personId, title, url, notes, price, occasionId, status, tag, choice].map((value) => String(value ?? ``)));
+	let initial = $state(``);
+	let unsaved = $derived(open && snapshot() !== initial);
+
 	$effect(() => {
 		if (!open) return;
 		personId = draft.personId ?? ``;
@@ -82,6 +88,7 @@
 		error = ``;
 		choice = ``;
 		wishlist = [];
+		initial = untrack(snapshot);
 	});
 
 	// Their wishlist, for the "What" dropdown (cached, so usually instant).
@@ -181,13 +188,14 @@
 
 	let actions: ModalAction[] = $derived([
 		...(draft.id ? [{ label: deleting ? `Deleting…` : `Delete`, onclick: remove, variant: `danger` as const, style: `secondary` as const, disabled: saving || deleting }] : []),
-		{ label: `Cancel`, onclick: () => (open = false), style: `secondary`, disabled: saving || deleting },
+		{ label: `Cancel`, cancel: true, onclick: () => (open = false), style: `secondary`, disabled: saving || deleting },
 		{ label: saving ? `Saving…` : isClaim ? `Claim and save` : `Save`, onclick: save, variant: `success`, disabled: !valid || saving || deleting },
 	]);
 </script>
 
 <Modal
 	bind:open
+	{unsaved}
 	class={fromWishlist ? styles.sized : ``}
 	title={fromWishlist ? `Add a gift for ${personName}` : isClaim ? `Claim "${draft.title}"` : draft.id ? `Edit purchase` : `Log a purchase`}
 	{actions}
@@ -293,12 +301,20 @@
 				/>
 			{/if}
 
-			<Select
-				id="purchase-status"
-				label="Status"
-				bind:value={status}
-				options={[...PURCHASE_STATUSES]}
-			/>
+			<!-- Pills rather than a dropdown: three choices, and the dropdown's picker didn't
+			     take a tap on phones inside the modal. -->
+			<fieldset class={styles.status}>
+				<legend>Status</legend>
+				{#each PURCHASE_STATUSES as option (option.value)}
+					<PillRadio
+						id="purchase-status-{option.value}"
+						name="purchase-status"
+						label={option.label}
+						value={option.value}
+						bind:group={status}
+					/>
+				{/each}
+			</fieldset>
 
 			<label for="purchase-notes">Notes</label>
 			<textarea

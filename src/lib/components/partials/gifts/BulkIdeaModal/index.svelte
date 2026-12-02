@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import Modal from '$parts/Modal/index.svelte';
 	import type { ModalAction } from '$parts/Modal/index.svelte';
 	import Select from '$parts/Select/index.svelte';
@@ -26,11 +27,17 @@
 	let saving = $state(false);
 	let error = $state(``);
 
+	// What the form opened with, to ask before closing with changes unsaved.
+	const snapshot = () => JSON.stringify([text, occasionId].map((value) => String(value ?? ``)));
+	let initial = $state(``);
+	let unsaved = $derived(open && snapshot() !== initial);
+
 	$effect(() => {
 		if (!open) return;
 		text = ``;
 		occasionId = ``;
 		error = ``;
+		initial = untrack(snapshot);
 	});
 
 	// "#want, #need, … or #santa" - from_us is written #fromus.
@@ -63,13 +70,14 @@
 	}
 
 	let actions: ModalAction[] = $derived([
-		{ label: `Cancel`, onclick: () => (open = false), style: `secondary`, disabled: saving },
+		{ label: `Cancel`, cancel: true, onclick: () => (open = false), style: `secondary`, disabled: saving },
 		{ label: saving ? `Adding…` : `Add all`, onclick: save, variant: `success`, disabled: !text.trim() || saving },
 	]);
 </script>
 
 <Modal
 	bind:open
+	{unsaved}
 	title="Bulk add ideas for {personName}"
 	{actions}
 >

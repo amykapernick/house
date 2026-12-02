@@ -75,7 +75,6 @@
 	list-style: none;
 }
 
-/* Same as the homepage habit pills: the checkbox covers the whole pill as its click target. */
 .item {
 	display: flex;
 	position: relative;
@@ -84,25 +83,34 @@
 
 }
 
-/* Same look as CheckboxButton's flat style; covers the whole pill as its click target, like
-   the homepage habit pills. */
+/* Same look as CheckboxButton's flat style. Padded out to a 24px target (WCAG 2.2 target
+   size), with the padding taken back off so the pill stays the same size. */
 
-.itemButton {
+.statusButton {
 	display: flex;
-	padding: 0;
+	margin: -0.2em;
+	padding: 0.2em;
 	border: none;
 	background: none;
 	color: inherit;
 	font: inherit;
 	font-size: 1.2em;
 	cursor: pointer;
+}
 
-	&::before {
-		content: '';
-		position: absolute;
-		inset: 0;
+/* The title opens the gift to edit; it reads as the pill's text. */
+.titleButton {
+	padding: 0.2em 0;
+	border: none;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+
+	&:hover {
+		text-decoration: underline;
 	}
-
 }
 
 /* "Nothing yet": the whole pill adds a gift, like the add button. */

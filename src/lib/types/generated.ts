@@ -475,6 +475,7 @@ export type GiftHistoryEntry = {
 	giver: Maybe<Scalars[`String`][`output`]>;
 	id: Scalars[`ID`][`output`];
 	needsDetails: Scalars[`Boolean`][`output`];
+	notes: Maybe<Scalars[`String`][`output`]>;
 	occasionId: Maybe<Scalars[`ID`][`output`]>;
 	occasionName: Maybe<Scalars[`String`][`output`]>;
 	personId: Scalars[`ID`][`output`];

@@ -5,6 +5,20 @@
 	gap: 0.4em;
 }
 
+.status {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4em;
+	margin: 0.4em 0;
+	padding: 0;
+	border: none;
+
+	& legend {
+		margin-bottom: 0.3em;
+		padding: 0;
+	}
+}
+
 .hint {
 	margin-top: 0;
 	color: var(--text_secondary);

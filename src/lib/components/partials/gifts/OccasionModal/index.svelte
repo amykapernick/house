@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import Modal from '$parts/Modal/index.svelte';
 	import type { ModalAction } from '$parts/Modal/index.svelte';
@@ -36,6 +37,11 @@
 	let deleting = $state(false);
 	let error = $state(``);
 
+	// What the form opened with, to ask before closing with changes unsaved.
+	const snapshot = () => JSON.stringify([name, type, date, month, [...selected].sort().join()].map((value) => String(value ?? ``)));
+	let initial = $state(``);
+	let unsaved = $derived(open && snapshot() !== initial);
+
 	$effect(() => {
 		if (!open) return;
 		name = occasion?.name ?? ``;
@@ -45,6 +51,7 @@
 		selected.clear();
 		for (const id of occasion?.personIds ?? presetPersonIds) selected.add(id);
 		error = ``;
+		initial = untrack(snapshot);
 	});
 
 	// Name a birthday after its person when nothing's been typed yet.
@@ -100,13 +107,14 @@
 
 	let actions: ModalAction[] = $derived([
 		...(occasion ? [{ label: deleting ? `Deleting…` : `Delete`, onclick: remove, variant: `danger` as const, style: `secondary` as const, disabled: saving || deleting }] : []),
-		{ label: `Cancel`, onclick: () => (open = false), style: `secondary`, disabled: saving || deleting },
+		{ label: `Cancel`, cancel: true, onclick: () => (open = false), style: `secondary`, disabled: saving || deleting },
 		{ label: saving ? `Saving…` : `Save`, onclick: save, variant: `success`, disabled: !valid || saving || deleting },
 	]);
 </script>
 
 <Modal
 	bind:open
+	{unsaved}
 	title={occasion ? `Edit occasion` : `Add an occasion`}
 	{actions}
 >

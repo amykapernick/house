@@ -16,6 +16,7 @@
 </script>
 
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import Modal from '$parts/Modal/index.svelte';
 	import type { ModalAction } from '$parts/Modal/index.svelte';
 	import Select from '$parts/Select/index.svelte';
@@ -46,6 +47,11 @@
 	let saving = $state(false);
 	let error = $state(``);
 
+	// What the form opened with, to ask before closing with changes unsaved.
+	const snapshot = () => JSON.stringify([personId, title, url, notes, price, occasionId, tag].map((value) => String(value ?? ``)));
+	let initial = $state(``);
+	let unsaved = $derived(open && snapshot() !== initial);
+
 	$effect(() => {
 		if (!open) return;
 		personId = draft.personId ?? ``;
@@ -56,6 +62,7 @@
 		occasionId = draft.occasionId ?? ``;
 		tag = draft.tag ?? ``;
 		error = ``;
+		initial = untrack(snapshot);
 	});
 
 	let personOptions = $derived(people.map((person) => ({ value: person.id, label: person.name })));
@@ -104,13 +111,14 @@
 	}
 
 	let actions: ModalAction[] = $derived([
-		{ label: `Cancel`, onclick: () => (open = false), style: `secondary`, disabled: saving },
+		{ label: `Cancel`, cancel: true, onclick: () => (open = false), style: `secondary`, disabled: saving },
 		{ label: saving ? `Saving…` : `Save`, onclick: save, variant: `success`, disabled: !valid || saving },
 	]);
 </script>
 
 <Modal
 	bind:open
+	{unsaved}
 	title={draft.id ? `Edit idea` : `Add an idea`}
 	{actions}
 >

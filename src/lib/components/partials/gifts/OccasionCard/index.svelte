@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
 	import { formatCurrency } from '$utils/currency';
-	import { describeDaysUntil, formatOccasionDate, GIFT_TAGS, tagLabel, withoutYear } from '$utils/gifts';
+	import { describeDaysUntil, formatOccasionDate, GIFT_TAGS, nextPurchaseStatus, tagLabel, withoutYear } from '$utils/gifts';
 	import Card from '$parts/Card/index.svelte';
 	import Pill from '$parts/Pill/index.svelte';
 	import Plus from '$img/icons/plus.svg?component';
@@ -15,6 +15,7 @@
 		onEdit,
 		onAddPurchase,
 		onEditPurchase,
+		onSetStatus,
 		hideYear = false,
 	}: {
 		occasion: GiftOccasion;
@@ -23,9 +24,12 @@
 		onEdit: () => void;
 		onAddPurchase: (personId: string) => void;
 		onEditPurchase: (purchase: GiftPurchase) => void;
+		/** The box moves a gift on to its next status in one tap. */
+		onSetStatus: (purchase: GiftPurchase, status: string) => void;
 	} = $props();
 
 	// Shown as a checkbox: claimed is an empty box, bought is ticked, wrapped is just the gift (no box).
+	// Tapping it moves the gift on a status; tapping the title opens it to edit.
 	const STATUS: Record<string, { Icon: Component | null; pill: 'warning' | 'info' | 'success'; outline: boolean; label: string }> = {
 		claimed: { Icon: null, pill: `warning`, outline: true, label: `Claimed` },
 		bought: { Icon: Bought, pill: `info`, outline: false, label: `Bought` },
@@ -45,6 +49,7 @@
 	<ul class={styles.items}>
 		{#each purchases as purchase (purchase.id)}
 			{@const status = STATUS[purchase.status] ?? STATUS.claimed}
+			{@const next = STATUS[nextPurchaseStatus(purchase.status)]}
 			<li>
 				<Pill
 					class={styles.item}
@@ -53,14 +58,18 @@
 				>
 					<button
 						type="button"
-						class={styles.itemButton}
-						onclick={() => onEditPurchase(purchase)}
-						><span class="sr-only">{purchase.title}, {status.label.toLowerCase()}. Edit</span><span
+						class={styles.statusButton}
+						onclick={() => onSetStatus(purchase, nextPurchaseStatus(purchase.status))}
+						><span class="sr-only">{purchase.title}: {status.label.toLowerCase()}. Mark as {next.label.toLowerCase()}</span><span
 							class={[styles.box, purchase.status === `wrapped` && styles.unboxed]}
 							aria-hidden="true">{#if status.Icon}<status.Icon />{/if}</span
 						></button
 					>
-					<span>{purchase.title}</span>
+					<button
+						type="button"
+						class={styles.titleButton}
+						onclick={() => onEditPurchase(purchase)}><span class="sr-only">Edit </span>{purchase.title}</button
+					>
 					{#if showTag && purchase.tag}<span class={styles.tag}
 							><span class="sr-only">Tagged </span>{tagLabel(purchase.tag)}</span
 						>{/if}

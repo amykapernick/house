@@ -8,6 +8,8 @@
 		variant?: 'success' | 'danger' | 'warning' | 'none';
 		style?: 'primary' | 'secondary';
 		disabled?: boolean;
+		/** Closes without saving, so it asks first when there are unsaved changes. */
+		cancel?: boolean;
 	};
 </script>
 
@@ -20,14 +22,23 @@
 		title,
 		children,
 		actions = [],
+		unsaved = false,
 		class: className = '',
 	}: {
 		open?: boolean;
 		title?: string;
 		children?: Snippet;
 		actions?: ModalAction[];
+		/** Something's been changed and not saved: closing asks before throwing it away. */
+		unsaved?: boolean;
 		class?: string;
 	} = $props();
+
+	const okToClose = () => !unsaved || confirm(`Close without saving your changes?`);
+
+	function requestClose() {
+		if (okToClose()) open = false;
+	}
 
 	let dialogEl: HTMLDialogElement | undefined = $state();
 
@@ -42,13 +53,17 @@
 	class="{styles.root} {className}"
 	bind:this={dialogEl}
 	onclose={() => (open = false)}
+	oncancel={(e) => {
+		// Escape: stay open unless it's fine to lose the changes.
+		if (!okToClose()) e.preventDefault();
+	}}
 	onclick={(e) => {
-		if (e.target === dialogEl) open = false;
+		if (e.target === dialogEl) requestClose();
 	}}
 >
 	<button
 		class={styles.close}
-		onclick={() => (open = false)}><span class="sr-only">Close</span><span aria-hidden="true">×</span></button
+		onclick={requestClose}><span class="sr-only">Close</span><span aria-hidden="true">×</span></button
 	>
 	{#if title}<h2>{title}</h2>{/if}
 	{#if children}
@@ -60,7 +75,10 @@
 				<button
 					type="button"
 					class={[action.style === 'secondary' && styles.secondary, action.variant && action.variant !== 'none' && styles[action.variant]].filter(Boolean).join(' ')}
-					onclick={action.onclick}
+					onclick={() => {
+						if (action.cancel && !okToClose()) return;
+						action.onclick();
+					}}
 					disabled={action.disabled}>{action.label}</button
 				>
 			{/each}

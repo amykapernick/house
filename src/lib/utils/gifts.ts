@@ -1,5 +1,5 @@
 import { format, parseISO } from 'date-fns';
-import type { Gifts, GiftPerson, GiftOccasion, GiftMutationResult } from '$types/generated';
+import type { Gifts, GiftPerson, GiftOccasion, GiftMutationResult, GiftPurchase } from '$types/generated';
 import { DATE_FORMATS } from '$utils/dateFormats';
 import { getToken } from '$lib/auth';
 import fetchClientData, { clearCachePrefix, getGraphqlUrl } from '$utils/fetchClientData';
@@ -43,7 +43,7 @@ export const tagLabel = (tag: string) => GIFT_TAGS.find((entry) => entry.value =
 
 const MEMBER = `slug name hasLogin isViewer wishlistPersonId wishlistPersonName`;
 const PURCHASE = `id personId personName title url notes price occasionId occasionName year status boughtBy wishlistItemId wishlistClaimId ideaId tag`;
-const HISTORY = `id personId personName title url date giver byUs source price status occasionName needsDetails canEdit wishlistItemId wishlistClaimId purchase { ${PURCHASE} } quickOccasions { id year label }`;
+const HISTORY = `id personId personName title url notes date giver byUs source price status occasionName needsDetails canEdit wishlistItemId wishlistClaimId purchase { ${PURCHASE} } quickOccasions { id year label }`;
 
 const OCCASION = `id name type date personIds next year daysUntil spent people { personId name spent sections { tag purchases { ${PURCHASE} } } purchases { ${PURCHASE} } }`;
 
@@ -141,6 +141,32 @@ export async function giftMutation(name: string, signature: string, args: string
 		console.error(`[gifts] ${name} failed:`, err);
 		return { success: false, id: null, message: `Couldn't reach the server. Try again.` };
 	}
+}
+
+/** The status after this one: claimed -> bought -> wrapped, then back to claimed. */
+export function nextPurchaseStatus(status: string): string {
+	const index = PURCHASE_STATUSES.findIndex((entry) => entry.value === status);
+	return PURCHASE_STATUSES[(index + 1) % PURCHASE_STATUSES.length].value;
+}
+
+/** Saves a purchase as it is with a new status (the API takes the whole purchase). */
+export function setPurchaseStatus(purchase: GiftPurchase, status: string) {
+	return giftMutation(`saveGiftPurchase`, `$id: ID, $input: GiftPurchaseInput!`, `id: $id, input: $input`, {
+		id: purchase.id,
+		input: {
+			personId: purchase.personId,
+			title: purchase.title,
+			url: purchase.url,
+			notes: purchase.notes,
+			price: purchase.price,
+			occasionId: purchase.occasionId,
+			status,
+			wishlistItemId: purchase.wishlistItemId,
+			wishlistClaimId: purchase.wishlistClaimId,
+			ideaId: purchase.ideaId,
+			tag: purchase.tag,
+		},
+	});
 }
 
 /** Birthdays are only a month ("October" - the year is in the occasion's name); others a full date. */
