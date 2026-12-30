@@ -10,6 +10,10 @@ SvelteKit 5 frontend (Svelte 5 runes, Vite 8) for household management — tasks
 - **Auth:** Clerk JS SDK — initialised in `+layout.svelte`, stores in `$lib/auth.ts`. Clerk session JWTs expire after ~60 seconds so all authenticated data is fetched client-side with fresh tokens, not server-side
 - **Caching:** `fetchClientData` caches responses in localStorage for 30 minutes via `cacheKey`. Cache is shared across pages
 
+## Features List
+
+`FEATURES.md` (repo root) is a simple index of every section and its status. Each section has a file in `features/` with what's been discussed, planned and tried: read it before working on that section. Update both in the same change that adds, changes or removes a feature, and record decisions and failed attempts. This repo is public, so keep private details (hostnames, IDs, anything personal) out.
+
 ## Key Paths
 
 - `src/routes/` — SvelteKit pages
