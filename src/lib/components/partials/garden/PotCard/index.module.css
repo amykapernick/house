@@ -1,0 +1,53 @@
+@import '@mixins';
+
+.pot {
+	display: grid;
+	gap: 0.6em;
+
+	& header {
+		display: flex;
+		align-items: start;
+		justify-content: space-between;
+		gap: 1em;
+	}
+
+	& h3,
+	& p,
+	& dl,
+	& dd {
+		margin: 0;
+	}
+
+	& dl {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		gap: 0.2em 1em;
+	}
+
+	& dt {
+		font-weight: 700;
+	}
+}
+
+.muted {
+	color: var(--text_secondary);
+}
+
+.pills,
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em;
+}
+
+.warnings {
+	margin: 0;
+	padding: 0.6em 0.8em 0.6em 1.8em;
+	border: 1px solid var(--orange);
+	border-radius: 0.5em;
+}
+
+.actions button {
+
+	@include button_secondary;
+}

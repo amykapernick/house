@@ -1,0 +1,62 @@
+@import '@mixins';
+
+.zones {
+	display: grid;
+	gap: 0.6em;
+	margin-bottom: 1.5em;
+
+	& h2,
+	& h3,
+	& p {
+		margin: 0;
+	}
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 20em), 1fr));
+	gap: 1em;
+	align-items: start;
+}
+
+.panel {
+	display: grid;
+	gap: 1em;
+	padding-top: 1em;
+}
+
+.toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em;
+}
+
+.muted {
+	color: var(--text_secondary);
+}
+
+.log {
+	display: grid;
+	gap: 0.6em;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	& li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.3em 1em;
+		padding-bottom: 0.6em;
+		border-bottom: 1px solid var(--border);
+	}
+
+	& time {
+		color: var(--text_secondary);
+	}
+
+	& button {
+
+		@include button_secondary;
+	}
+}

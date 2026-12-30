@@ -46,6 +46,12 @@ Every section needs a sign-in except Recipes and the dev pages. Home opens witho
 | Budget import | `/budget/import` | Sorts a bank CSV into budget items by week, with saved rules, then saves the week's totals. See [In progress](#in-progress) for testing | PocketBase |
 | Gifts | `/gifts` | Occasions, private ideas (single or bulk), wishlist claims, purchases, sizes and past gifts, with theme tags. Hides anything meant for the signed-in person | Family wishlist, PocketBase |
 
+### Garden
+
+| Section | Route | What it does | Data from |
+| --- | --- | --- | --- |
+| Garden | `/garden` | Pots and beds with what's planted, last watering, moisture readings and feeds due, with warnings for low-phosphorus plants, clashing neighbours and mismatched water needs. A plant guide, and a history of tap runs and anything logged by hand | PocketBase, Home Assistant |
+
 ### Family
 
 | Section | Route | What it does | Data from |
@@ -85,6 +91,7 @@ Built or partly built, with something left to do.
 | Weekly articles to Karakeep, replacing the written digests | The API side is deployed and the first articles are saved. It sends existing articles unchanged, 5–10 a week, tagged by topic | The first batch filled the free Karakeep plan (50 bookmarks). Choose between paying, self-hosting and clearing space, then send the rest of the backlog and switch the weekly routine over. Until then it keeps writing digests. Past digests stay in `/content` |
 | Gifts dropdown bug | Status now uses pills, because the shared `Select` ignored picks inside a modal | Check that person and occasion can be changed in the same form. If not, fix `Select` itself |
 | Books sync | The code is in `household_api`, but the library servers it reads audiobooks and covers from were switched off in December 2026. The book pages and adding a book by hand still work | Decide whether to retire the sync, keep only the Calibre part, or bring the servers back. Open issues: [API #12](https://github.com/amykapernick/kaperscrewe_api/issues/12), [#13](https://github.com/amykapernick/kaperscrewe_api/issues/13), [#14](https://github.com/amykapernick/kaperscrewe_api/issues/14) |
+| Garden | The page and API are built. Its PocketBase migration hasn't been run yet, so it won't load until it is | Run `npm run pb:migrate` in `household_api`, add the real pots and plants, then the later steps under [Planned](#garden-watering-and-suggestions) |
 | Calendar styling | Works on the new calendar library with its default theme | Dark mode and small screens |
 
 ## Planned
@@ -129,6 +136,14 @@ A `/travel` section with trips read from TripIt. TripIt stays the source of trut
 
 Use the Life Dashboard Companion app to add sleep, weight, blood pressure, workouts and mindfulness to `/health`, with longer history. The API work is blocked until it's set up in Home Assistant.
 
+### Garden watering and suggestions
+
+Follows on from `/garden`, in this order:
+
+1. Moisture sensors, filling in the readings that are logged by hand now.
+2. Watering each zone from those readings, possibly with solenoid valves for more zones.
+3. Plant suggestions from sun, pot size, season, water needs and neighbours.
+
 ## Ideas and backlog
 
 ### Need a decision or setup first
@@ -139,18 +154,6 @@ Use the Life Dashboard Companion app to add sleep, weight, blood pressure, worko
 | Reference popups ([#683](https://github.com/amykapernick/house/issues/683)) | Guest Wi-Fi QR code, contacts and house info to show on screen | Is it still wanted? |
 | Goals ([#708](https://github.com/amykapernick/house/issues/708)) | `/goals` page, with a next step on Home that can become a task | A Notion goals database |
 | Chore stars and rewards ([#709](https://github.com/amykapernick/house/issues/709)) | Earn stars for chores and spend them on rewards | Chores completed in Todoist itself, rotating chores, approvals, and where balances show |
-| Garden | See below | A list of pots, which tap waters each, and drippers or sprayers |
-
-### Garden
-
-Raised in conversation on 30 December 2026. There's no issue for it yet and nothing is built. The request was to track watering, what's in each pot, feeding, moisture and companion plants, and to suggest plants. The proposed build order, not yet agreed:
-
-1. Pots, plants, feeding reminders and watering history from Home Assistant. No new hardware needed.
-2. Separate watering settings for each zone.
-3. Moisture sensors: readings first, then skipping watering when the soil is wet. Levels are set per pot.
-4. Plant suggestions based on sun, pot size, season, water needs and neighbours.
-
-It should warn before suggesting high-phosphorus fertiliser for natives.
 
 ### Mentioned, but not scoped
 

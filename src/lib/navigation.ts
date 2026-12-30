@@ -30,6 +30,7 @@ import BudgetColour from '$img/icons/analytics-2.svg?component'
 import HealthColour from '$img/icons/phone-heartbeat-2.svg?component'
 import DashboardIconColour from '$img/icons/layout-11-3.svg?component'
 import GiftsColour from '$img/icons/gift.svg?component'
+import GardenColour from '$img/icons/sprout.svg?component'
 
 // TODO: Render both versions of icons so can show/hide different versions as needed
 export const menuItems: MenuItem[] = [
@@ -96,6 +97,12 @@ export const menuItems: MenuItem[] = [
 		link: resolve(`/gifts`),
 		auth: true,
 		Icon: GiftsColour
+	},
+	{
+		label: `Garden`,
+		link: resolve(`/garden`),
+		auth: true,
+		Icon: GardenColour
 	},
 	{
 		label: `Reference`,
