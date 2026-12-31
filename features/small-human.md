@@ -17,7 +17,7 @@
 
 - Tracker data started in a Notion page, then moved to PocketBase.
 - The AI update first ran inside a Home Assistant request, and usually timed out. It's now a scheduled Claude routine, three mornings a week.
-- **Sleep forecast:** missing temperature ranges made every night match the lightest option, and a fixed indoor offset then recommended far too warm a sack. It now works from recent bedroom temperatures.
+- **Sleep forecast:** missing temperature ranges made every night match the lightest option, and a fixed indoor offset then recommended far too warm a sack. It now works from the sensor in Oliver's room: how the room compared with outside over the last 10 nights, applied to the forecast lows. Before January 2027 it was reading the main bedroom's sensor by mistake.
 - **Clothing forecast:** outfits were picked from the overnight low, giving beanies on 28° days. They now use the day's high.
 - Auslan signs play a local gif, made automatically from the Signbank video, and fall back to the video.
 
