@@ -469,12 +469,14 @@ export type FreezerRecipeLink = {
 };
 
 export type Garden = {
+	groups: Array<GardenGroup>;
 	homeAssistantAvailable: Scalars[`Boolean`][`output`];
 	log: Array<GardenLog>;
 	plants: Array<GardenPlant>;
 	pots: Array<GardenPot>;
 	rain: Maybe<Scalars[`Float`][`output`]>;
 	schedule: Maybe<Scalars[`String`][`output`]>;
+	tasks: Array<GardenTask>;
 	zones: Array<GardenZone>;
 };
 
@@ -484,6 +486,24 @@ export type GardenFeed = {
 	status: Scalars[`String`][`output`];
 	weeks: Scalars[`Int`][`output`];
 	with: Maybe<Scalars[`String`][`output`]>;
+};
+
+export type GardenGroup = {
+	id: Scalars[`ID`][`output`];
+	name: Scalars[`String`][`output`];
+	notes: Maybe<Scalars[`String`][`output`]>;
+	pots: Array<Scalars[`ID`][`output`]>;
+};
+
+export type GardenGroupInput = {
+	name: Scalars[`String`][`input`];
+	notes?: InputMaybe<Scalars[`String`][`input`]>;
+};
+
+export type GardenImage = {
+	credit: Maybe<Scalars[`String`][`output`]>;
+	page: Maybe<Scalars[`String`][`output`]>;
+	url: Scalars[`String`][`output`];
 };
 
 export type GardenLog = {
@@ -528,6 +548,7 @@ export type GardenPlant = {
 	feedWith: Maybe<Scalars[`String`][`output`]>;
 	goodWith: Array<Scalars[`String`][`output`]>;
 	id: Scalars[`ID`][`output`];
+	image: Maybe<GardenImage>;
 	kind: Scalars[`String`][`output`];
 	lowPhosphorus: Scalars[`Boolean`][`output`];
 	name: Scalars[`String`][`output`];
@@ -535,6 +556,8 @@ export type GardenPlant = {
 	plantMonths: Array<Scalars[`Int`][`output`]>;
 	plantNow: Scalars[`Boolean`][`output`];
 	pots: Array<Scalars[`String`][`output`]>;
+	sources: Array<GardenSource>;
+	summerSun: Maybe<Scalars[`String`][`output`]>;
 	sun: Maybe<Scalars[`String`][`output`]>;
 	water: Maybe<Scalars[`String`][`output`]>;
 };
@@ -545,18 +568,31 @@ export type GardenPlantInput = {
 	feedWeeks?: InputMaybe<Scalars[`Int`][`input`]>;
 	feedWith?: InputMaybe<Scalars[`String`][`input`]>;
 	goodWith?: InputMaybe<Array<Scalars[`String`][`input`]>>;
+	image?: InputMaybe<Scalars[`String`][`input`]>;
+	imageCredit?: InputMaybe<Scalars[`String`][`input`]>;
+	imagePage?: InputMaybe<Scalars[`String`][`input`]>;
 	kind?: InputMaybe<Scalars[`String`][`input`]>;
 	lowPhosphorus?: InputMaybe<Scalars[`Boolean`][`input`]>;
 	name: Scalars[`String`][`input`];
 	notes?: InputMaybe<Scalars[`String`][`input`]>;
 	plantMonths?: InputMaybe<Array<Scalars[`Int`][`input`]>>;
+	sources?: InputMaybe<Array<GardenSourceInput>>;
+	summerSun?: InputMaybe<Scalars[`String`][`input`]>;
 	sun?: InputMaybe<Scalars[`String`][`input`]>;
 	water?: InputMaybe<Scalars[`String`][`input`]>;
+};
+
+export type GardenPlantingInput = {
+	notes?: InputMaybe<Scalars[`String`][`input`]>;
+	plantId: Scalars[`ID`][`input`];
+	status?: InputMaybe<Scalars[`String`][`input`]>;
 };
 
 export type GardenPot = {
 	dryAt: Maybe<Scalars[`Float`][`output`]>;
 	feed: Maybe<GardenFeed>;
+	group: Maybe<Scalars[`ID`][`output`]>;
+	groupName: Maybe<Scalars[`String`][`output`]>;
 	id: Scalars[`ID`][`output`];
 	lastWatered: Maybe<Scalars[`String`][`output`]>;
 	location: Maybe<Scalars[`String`][`output`]>;
@@ -576,10 +612,12 @@ export type GardenPot = {
 
 export type GardenPotInput = {
 	dryAt?: InputMaybe<Scalars[`Float`][`input`]>;
+	group?: InputMaybe<Scalars[`ID`][`input`]>;
 	location?: InputMaybe<Scalars[`String`][`input`]>;
 	name: Scalars[`String`][`input`];
 	notes?: InputMaybe<Scalars[`String`][`input`]>;
 	plantIds?: InputMaybe<Array<Scalars[`ID`][`input`]>>;
+	plantings?: InputMaybe<Array<GardenPlantingInput>>;
 	size?: InputMaybe<Scalars[`String`][`input`]>;
 	sun?: InputMaybe<Scalars[`String`][`input`]>;
 	type?: InputMaybe<Scalars[`String`][`input`]>;
@@ -588,8 +626,29 @@ export type GardenPotInput = {
 };
 
 export type GardenPotPlant = {
+	advice: Array<Scalars[`String`][`output`]>;
 	id: Scalars[`ID`][`output`];
 	name: Scalars[`String`][`output`];
+	notes: Maybe<Scalars[`String`][`output`]>;
+	status: Scalars[`String`][`output`];
+};
+
+export type GardenSource = {
+	title: Scalars[`String`][`output`];
+	url: Scalars[`String`][`output`];
+};
+
+export type GardenSourceInput = {
+	title: Scalars[`String`][`input`];
+	url: Scalars[`String`][`input`];
+};
+
+export type GardenTask = {
+	detail: Maybe<Scalars[`String`][`output`]>;
+	id: Scalars[`ID`][`output`];
+	kind: Scalars[`String`][`output`];
+	potIds: Array<Scalars[`ID`][`output`]>;
+	title: Scalars[`String`][`output`];
 };
 
 export type GardenZone = {
@@ -1124,6 +1183,7 @@ export type Mutation = {
 	deleteBudgetItem: Maybe<BudgetMutationResult>;
 	deleteBudgetRule: Maybe<BudgetMutationResult>;
 	deleteColour: Maybe<ColourMutationResult>;
+	deleteGardenGroup: Maybe<GardenMutationResult>;
 	deleteGardenLog: Maybe<GardenMutationResult>;
 	deleteGardenPlant: Maybe<GardenMutationResult>;
 	deleteGardenPot: Maybe<GardenMutationResult>;
@@ -1140,6 +1200,7 @@ export type Mutation = {
 	logGarden: Maybe<GardenMutationResult>;
 	markToothErupted: Maybe<Tooth>;
 	saveArticle: Maybe<Scalars[`String`][`output`]>;
+	saveGardenGroup: Maybe<GardenMutationResult>;
 	saveGardenPlant: Maybe<GardenMutationResult>;
 	saveGardenPot: Maybe<GardenMutationResult>;
 	saveGiftIdea: Maybe<GiftMutationResult>;
@@ -1308,6 +1369,11 @@ export type MutationDeleteColourArgs = {
 };
 
 
+export type MutationDeleteGardenGroupArgs = {
+	id: Scalars[`ID`][`input`];
+};
+
+
 export type MutationDeleteGardenLogArgs = {
 	id: Scalars[`ID`][`input`];
 };
@@ -1388,6 +1454,12 @@ export type MutationSaveArticleArgs = {
 	excerpt?: InputMaybe<Scalars[`String`][`input`]>;
 	title: Scalars[`String`][`input`];
 	url: Scalars[`String`][`input`];
+};
+
+
+export type MutationSaveGardenGroupArgs = {
+	id?: InputMaybe<Scalars[`ID`][`input`]>;
+	input: GardenGroupInput;
 };
 
 
