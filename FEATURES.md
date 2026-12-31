@@ -36,7 +36,7 @@ Every section needs a sign-in except Recipes and the dev pages. Home opens witho
 | --- | --- | --- |
 | [Budget](features/budget.md) | Budget, tracking, what-ifs and bank import | Built. Bank import being tested |
 | [Gifts](features/gifts.md) | Occasions, ideas, claims and purchases | Built. One bug to check |
-| [Garden](features/garden.md) | What needs doing, pots in groups, plants and their photos, watering and feeding | Live. Groups, tasks and photos ready to deploy |
+| [Garden](features/garden.md) | What needs doing, pots in groups, plants and their photos, watering and feeding | Live. Sensors next |
 
 ### Family
 
