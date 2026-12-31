@@ -203,6 +203,31 @@ export type CarSeat = {
 	sources: Array<Scalars[`String`][`output`]>;
 };
 
+export type Cfp = {
+	cfpCloses: Maybe<Scalars[`String`][`output`]>;
+	/** Dates are YYYY-MM-DD. */
+	cfpOpens: Maybe<Scalars[`String`][`output`]>;
+	/** The CfP page (Sessionize, Papercall or the event's own). */
+	cfpUrl: Scalars[`String`][`output`];
+	/** False when the dates are planned or unconfirmed. */
+	confirmed: Scalars[`Boolean`][`output`];
+	eventEnds: Maybe<Scalars[`String`][`output`]>;
+	eventStarts: Maybe<Scalars[`String`][`output`]>;
+	/** The CfP link, which identifies it. */
+	id: Scalars[`ID`][`output`];
+	/** Whether it's already in the Notion events database (same CFP Link or URL). */
+	inEvents: Scalars[`Boolean`][`output`];
+	location: Maybe<Scalars[`String`][`output`]>;
+	name: Scalars[`String`][`output`];
+	travel: Maybe<Scalars[`String`][`output`]>;
+};
+
+export type CfpResult = {
+	cfp: Maybe<Cfp>;
+	message: Maybe<Scalars[`String`][`output`]>;
+	success: Scalars[`Boolean`][`output`];
+};
+
 export type CheckShoppingItemResult = {
 	success: Scalars[`Boolean`][`output`];
 };
@@ -1131,6 +1156,8 @@ export type Milestones = {
 };
 
 export type Mutation = {
+	/** Adds a CfP from the latest speaking digest to the Notion events database, with CFP Status Not Started. Does nothing if it's already there. */
+	addCfpToEvents: Maybe<CfpResult>;
 	addGiftIdeas: Maybe<GiftMutationResult>;
 	addRecipesToShoppingList: Maybe<AddRecipesToShoppingListResult>;
 	checkShoppingItem: Maybe<CheckShoppingItemResult>;
@@ -1198,6 +1225,11 @@ export type Mutation = {
 	updateSwimSkillStatus: Maybe<SwimSkill>;
 	updateTaskStatus: Maybe<CompleteTaskResult>;
 	updateVaccinationStatus: Maybe<VaccinationItem>;
+};
+
+
+export type MutationAddCfpToEventsArgs = {
+	cfpUrl: Scalars[`String`][`input`];
 };
 
 
@@ -1704,6 +1736,8 @@ export type Query = {
 	budgetRules: Maybe<Array<Maybe<BudgetRule>>>;
 	budgetSpend: Maybe<Array<Maybe<BudgetSpendEntry>>>;
 	calendars: Maybe<Array<Maybe<Calendar>>>;
+	/** CfPs in the latest speaking digest that haven't closed, closing soonest first. */
+	cfps: Maybe<Array<Cfp>>;
 	chores: Maybe<Array<Maybe<Chore>>>;
 	colour: Maybe<PaletteColour>;
 	colours: Maybe<Array<Maybe<PaletteColour>>>;

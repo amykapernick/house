@@ -17,6 +17,8 @@
 	import type { ContentEntry, ContentGroup, ContentPage } from '$types/generated';
 	import { getPageTitle } from '$utils/pageTitle';
 	import Title from '$parts/Title/index.svelte';
+	import CfpList from '$components/partials/content/CfpList/index.svelte';
+	import { CFP_TOPIC_SLUG } from '$utils/cfps';
 
 	let entry = $state<ContentEntry | null>(null);
 	let groups = $state<ContentGroup[]>([]);
@@ -161,6 +163,9 @@
 {:else if entry?.brief}
 	{#if (entry.archivedCount ?? 0) > 0}
 		<a href={resolve(`/content/archive/[slug]`, { slug: $page.params.slug ?? `` })} class="archive-link">View archive ({entry.archivedCount} {entry.archivedCount === 1 ? `version` : `versions`})</a>
+	{/if}
+	{#if entry.slug === CFP_TOPIC_SLUG}
+		<CfpList />
 	{/if}
 	{#if !digest?.content}
 		<EmptyState title="No versions yet" />

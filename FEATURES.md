@@ -54,7 +54,7 @@ Every section needs a sign-in except Recipes and the dev pages. Home opens witho
 | [Reference](features/reference.md) | Resources, suppliers and assets | Built. Pop-ups need a decision |
 | [House map](features/house-map.md) | Floor plan with Home Assistant state | Built |
 | [Books](features/books.md) | Library with authors and series | Removed for now, kept in Obsidian |
-| [Content and reading](features/content.md) | Courses, digests and saved articles | Built. Weekly articles go to Karakeep |
+| [Content and reading](features/content.md) | Courses, digests and saved articles, and CfPs to add to events | Built. Weekly articles go to Karakeep |
 
 ### Across the app
 

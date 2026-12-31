@@ -34,6 +34,13 @@ The weekly digest used to be written by AI from web research. Since 31 December 
 - The weekly Claude routine (Sundays, 7pm) now finds articles for every topic except **speaking**.
 - **Speaking** is about calls for proposals, which are dates and deadlines rather than articles, so it still gets a weekly digest in `/content`.
 
+### Calls for proposals on the speaking page
+
+- `/content/speaking` lists the CfPs in the latest digest above it, closing soonest first, with how soon each one closes and whether its dates are confirmed. They come from a table at the top of each speaking digest, in a fixed format the routine writes.
+- **Add to events** puts a CfP in the Notion events database, with CFP Status "Not Started" and Type "Speaking". If the event is already there (same CfP link or website), it shows as "In your events" and isn't added again.
+- Nothing is saved for one that isn't added. It drops off once it closes or the digest stops listing it.
+- A first version kept the CfPs in a new PocketBase collection, with a "not interested" button. It was dropped before going live, since the digest in Notion already holds them.
+
 Past digests stay in `/content`.
 
 ## Loose ends
