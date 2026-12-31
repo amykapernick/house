@@ -2,7 +2,7 @@
 
 **Status:** built · [Index](../FEATURES.md)
 
-This covers the main reference page. The [house map](house-map.md) and [books](books.md) have their own files.
+This covers the main reference page. The [house map](house-map.md) has its own file. [Books](books.md) used to be under Reference too, and has been removed for now.
 
 ## What's there
 

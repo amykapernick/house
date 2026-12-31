@@ -58,20 +58,3 @@ test(`screenshot content archive entry (via /content/archive)`, async ({ page })
 	await captureRouteAtAllWidths(page, `content-archive-entry`);
 });
 
-test(`screenshot author detail (via /reference/books/authors)`, async ({ page }) => {
-	await page.goto(`/reference/books/authors`);
-	await waitForSignedIn(page);
-	const firstAuthor = page.locator(`a.author-card`).first();
-	await firstAuthor.waitFor();
-	await firstAuthor.click();
-	await captureRouteAtAllWidths(page, `author-detail`);
-});
-
-test(`screenshot series detail (via /reference/books/series)`, async ({ page }) => {
-	await page.goto(`/reference/books/series`);
-	await waitForSignedIn(page);
-	const firstSeries = page.locator(`a.series-card`).first();
-	await firstSeries.waitFor();
-	await firstSeries.click();
-	await captureRouteAtAllWidths(page, `series-detail`);
-});
