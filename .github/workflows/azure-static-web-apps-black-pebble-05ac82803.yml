@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - prod
+    # Skipped only when every changed file is documentation
+    paths-ignore:
+      - '**.md'
   pull_request:
     types: [opened, synchronize, reopened, closed]
     branches:
