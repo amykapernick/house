@@ -9,6 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write # to start the build
 
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +30,8 @@ jobs:
         run: node scripts/generateSignGifsFromPayload.mjs
 
       - name: Commit generated gifs
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -38,4 +41,6 @@ jobs:
           else
             git commit -m "chore: generate Auslan sign gifs"
             git push origin HEAD:prod
+            # GitHub doesn't start workflows for pushes made with this token
+            gh workflow run azure-static-web-apps-black-pebble-05ac82803.yml --ref prod
           fi

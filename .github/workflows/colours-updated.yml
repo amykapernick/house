@@ -12,21 +12,19 @@ jobs:
   trigger-rebuild:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      actions: write # to start the build
 
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: prod
+      # Every colour saved sends its own event. A newer one cancels this run while it
+      # waits (see concurrency above), so a batch of saves ends up as one build.
+      - name: Wait for more colour changes
+        run: sleep 60
 
       # colours.generated.css is fetched fresh from the API on every build (see
-      # vite.config.ts) and deliberately gitignored - so there's nothing to
-      # regenerate/commit here. An empty commit is enough to push to prod and
-      # trigger the normal deploy workflow, whose own build step will pick up
-      # the PocketBase change.
-      - name: Push empty commit to trigger a rebuild
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git commit --allow-empty -m "chore: rebuild for PocketBase colours update"
-          git push origin HEAD:prod
+      # vite.config.ts) and deliberately gitignored, so there's nothing to commit
+      # here: running the normal deploy workflow picks up the PocketBase change.
+      - name: Start a rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run azure-static-web-apps-black-pebble-05ac82803.yml --ref prod
