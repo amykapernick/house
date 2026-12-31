@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Card from '$parts/Card/index.svelte';
 	import Pill from '$parts/Pill/index.svelte';
-	import { describeFeed, describeMoisture, describeWhen, labelFor, SUN_LEVELS } from '$utils/garden';
+	import { describeFeed, describeMoisture, describeWhen, labelFor, PLANTING_STATUSES, SUN_LEVELS } from '$utils/garden';
 	import type { GardenPot } from '$types/generated';
 	import styles from './index.module.css';
 
@@ -9,11 +9,16 @@
 		pot,
 		onEdit,
 		onLog,
+		headingLevel = 3,
 	}: {
 		pot: GardenPot;
 		onEdit: () => void;
 		onLog: (type: string) => void;
+		/** 4 under a group's heading. */
+		headingLevel?: 3 | 4;
 	} = $props();
+
+	const statusPill = { struggling: `warning`, dead: `error` } as const;
 
 	let headingId = $derived(`pot-${pot.id}`);
 	let feed = $derived(describeFeed(pot.feed));
@@ -26,7 +31,10 @@
 		aria-labelledby={headingId}
 	>
 		<header>
-			<h3 id={headingId}>{pot.name}</h3>
+			<svelte:element
+				this={`h${headingLevel}`}
+				id={headingId}>{pot.name}</svelte:element
+			>
 			<button
 				type="button"
 				onclick={onEdit}>Edit<span class="sr-only"> {pot.name}</span></button
@@ -41,7 +49,22 @@
 			</div>
 		{/if}
 
-		<p>{pot.plants.length ? pot.plants.map((plant) => plant.name).join(`, `) : `Nothing planted`}</p>
+		{#if pot.plants.length}
+			<ul class={styles.plants}>
+				{#each pot.plants as plant (plant.id)}
+					<li>
+						<span class={styles.plantName}>
+							{plant.name}
+							{#if plant.status !== `growing`}<Pill status={statusPill[plant.status as keyof typeof statusPill]}>{labelFor(PLANTING_STATUSES, plant.status)}</Pill>{/if}
+						</span>
+						{#if plant.notes}<span class={styles.muted}>{plant.notes}</span>{/if}
+						{#each plant.advice as advice (advice)}<span class={styles.advice}>{advice}</span>{/each}
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p>Nothing planted</p>
+		{/if}
 
 		<dl>
 			<dt>Watered</dt>

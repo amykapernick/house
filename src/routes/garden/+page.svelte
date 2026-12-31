@@ -4,7 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { isAuthenticated } from '$lib/auth';
-	import { describeLog, describeWhen, fetchGarden, gardenMutation, needsAttention } from '$utils/garden';
+	import { describeLog, describeWhen, fetchGarden, gardenMutation, groupPots, needsAttention, taskLogType } from '$utils/garden';
 	import { getPageTitle } from '$utils/pageTitle';
 	import Title from '$parts/Title/index.svelte';
 	import Tabs from '$parts/Tabs/index.svelte';
@@ -16,7 +16,8 @@
 	import PotModal from '$partials/garden/PotModal/index.svelte';
 	import PlantModal from '$partials/garden/PlantModal/index.svelte';
 	import LogModal from '$partials/garden/LogModal/index.svelte';
-	import type { Garden, GardenLog, GardenPlant, GardenPot } from '$types/generated';
+	import GroupModal from '$partials/garden/GroupModal/index.svelte';
+	import type { Garden, GardenGroup, GardenLog, GardenPlant, GardenPot } from '$types/generated';
 	import styles from './+page.module.css';
 
 	const tabs = [
@@ -61,6 +62,16 @@
 
 	// Pots needing water or a feed go first.
 	let pots = $derived([...(garden?.pots ?? [])].sort((a, b) => Number(needsAttention(b)) - Number(needsAttention(a))));
+	let sections = $derived(groupPots(pots, garden?.groups ?? []));
+	let grouped = $derived(Boolean(garden?.groups.length));
+
+	let groupOpen = $state(false);
+	let editingGroup = $state<GardenGroup | null>(null);
+
+	function openGroup(group: GardenGroup | null) {
+		editingGroup = group;
+		groupOpen = true;
+	}
 
 	let potOpen = $state(false);
 	let editingPot = $state<GardenPot | null>(null);
@@ -115,6 +126,35 @@
 	/>
 {:else}
 	<section
+		class={styles.tasks}
+		aria-labelledby="tasks-heading"
+	>
+		<h2 id="tasks-heading">To do</h2>
+		{#if garden.tasks.length}
+			<ul>
+				{#each garden.tasks as task (task.id)}
+					{@const logType = taskLogType(task.kind)}
+					<li>
+						<span>
+							<strong>{task.title}</strong>
+							{#if task.detail}<span class={styles.muted}>{task.detail}</span>{/if}
+						</span>
+						{#if logType}
+							<button
+								type="button"
+								onclick={() => openLog(logType, task.potIds)}
+								>Log it<span class="sr-only">: {task.title}</span></button
+							>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p>Nothing needs doing right now.</p>
+		{/if}
+	</section>
+
+	<section
 		class={styles.zones}
 		aria-labelledby="zones-heading"
 	>
@@ -166,20 +206,42 @@
 				>
 				<button
 					type="button"
+					onclick={() => openGroup(null)}>Add a group</button
+				>
+				<button
+					type="button"
 					onclick={() => openLog(`moisture`)}
 					disabled={!pots.length}>Log for several</button
 				>
 			</div>
-			{#if pots.length}
-				<div class={styles.grid}>
-					{#each pots as pot (pot.id)}
-						<PotCard
-							{pot}
-							onEdit={() => openPot(pot)}
-							onLog={(type) => openLog(type, [pot.id])}
-						/>
-					{/each}
-				</div>
+			{#if pots.length || grouped}
+				{#each sections as section (section.group?.id ?? `ungrouped`)}
+					{#if section.group}
+						{@const group = section.group}
+						<section
+							class={styles.group}
+							aria-labelledby="group-{group.id}"
+						>
+							<header>
+								<h3 id="group-{group.id}">{group.name}</h3>
+								<button
+									type="button"
+									onclick={() => openGroup(group)}>Edit<span class="sr-only"> the {group.name} group</span></button
+								>
+							</header>
+							{#if group.notes}<p class={styles.muted}>{group.notes}</p>{/if}
+							{@render potGrid(section.pots, `No pots in this group yet. Pick it in a pot's form to add one.`)}
+						</section>
+					{:else}
+						<section
+							class={styles.group}
+							aria-labelledby={grouped ? `group-other` : undefined}
+						>
+							{#if grouped}<h3 id="group-other">Other pots</h3>{/if}
+							{@render potGrid(section.pots, ``)}
+						</section>
+					{/if}
+				{/each}
 			{:else}
 				<EmptyState
 					title="No pots yet"
@@ -259,6 +321,12 @@
 		pot={editingPot}
 		plants={garden.plants}
 		zones={garden.zones}
+		groups={garden.groups}
+		onSaved={afterSave}
+	/>
+	<GroupModal
+		bind:open={groupOpen}
+		group={editingGroup}
 		onSaved={afterSave}
 	/>
 	<PlantModal
@@ -274,3 +342,20 @@
 		onSaved={afterSave}
 	/>
 {/if}
+
+{#snippet potGrid(entries: GardenPot[], empty: string)}
+	{#if entries.length}
+		<div class={styles.grid}>
+			{#each entries as pot (pot.id)}
+				<PotCard
+					{pot}
+					headingLevel={grouped ? 4 : 3}
+					onEdit={() => openPot(pot)}
+					onLog={(type) => openLog(type, [pot.id])}
+				/>
+			{/each}
+		</div>
+	{:else if empty}
+		<p class={styles.muted}>{empty}</p>
+	{/if}
+{/snippet}

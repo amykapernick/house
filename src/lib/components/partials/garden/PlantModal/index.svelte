@@ -4,7 +4,7 @@
 	import type { ModalAction } from '$parts/Modal/index.svelte';
 	import Select from '$parts/Select/index.svelte';
 	import PillCheckbox from '$parts/PillCheckbox/index.svelte';
-	import { gardenMutation, PLANT_KINDS, splitList, SUN_LEVELS, toNumber, WATER_NEEDS } from '$utils/garden';
+	import { gardenMutation, PLANT_KINDS, splitList, SUMMER_SUN_LEVELS, SUN_HINT, SUN_LEVELS, toNumber, WATER_NEEDS } from '$utils/garden';
 	import { MONTHS } from '$utils/gifts';
 	import type { GardenPlant } from '$types/generated';
 	import styles from '../form.module.css';
@@ -19,7 +19,7 @@
 		onSaved: () => void;
 	} = $props();
 
-	let form = $state({ name: ``, botanicalName: ``, kind: `native`, water: ``, sun: ``, lowPhosphorus: false, feedWith: ``, notes: `` });
+	let form = $state({ name: ``, botanicalName: ``, kind: `native`, water: ``, sun: ``, summerSun: ``, lowPhosphorus: false, feedWith: ``, notes: ``, image: ``, imageCredit: ``, imagePage: `` });
 	let feedWeeks = $state<string | number | null>(``);
 	let months = $state<number[]>([]);
 	let goodWith = $state(``);
@@ -39,9 +39,13 @@
 			kind: plant?.kind ?? `native`,
 			water: plant?.water ?? ``,
 			sun: plant?.sun ?? ``,
+			summerSun: plant?.summerSun ?? ``,
 			lowPhosphorus: plant?.lowPhosphorus ?? false,
 			feedWith: plant?.feedWith ?? ``,
 			notes: plant?.notes ?? ``,
+			image: plant?.image?.url ?? ``,
+			imageCredit: plant?.image?.credit ?? ``,
+			imagePage: plant?.image?.page ?? ``,
 		};
 		feedWeeks = plant?.feedWeeks ?? ``;
 		months = [...(plant?.plantMonths ?? [])];
@@ -74,6 +78,9 @@
 			id: plant?.id ?? null,
 			input: {
 				...form,
+				summerSun: form.summerSun || null,
+				// Not edited here, so sent back as they are.
+				sources: (plant?.sources ?? []).map(({ title, url }) => ({ title, url })),
 				feedWeeks: weeks === null ? null : Math.round(weeks),
 				plantMonths: months,
 				goodWith: splitList(goodWith),
@@ -130,11 +137,24 @@
 			options={WATER_NEEDS}
 		/>
 
+		<p
+			class={styles.hint}
+			id="plant-sun-hint"
+		>
+			{SUN_HINT}
+		</p>
 		<Select
 			id="plant-sun"
 			label="Sun"
 			bind:value={form.sun}
 			options={SUN_LEVELS}
+			aria-describedby="plant-sun-hint"
+		/>
+		<Select
+			id="plant-summer-sun"
+			label="Sun in summer (November to March)"
+			bind:value={form.summerSun}
+			options={SUMMER_SUN_LEVELS}
 		/>
 
 		<label for="plant-feed-weeks">Feed every (weeks)</label>
@@ -202,6 +222,37 @@
 			rows="2"
 			bind:value={form.notes}
 		></textarea>
+
+		<details class={styles.details}>
+			<summary>Photo</summary>
+			<div class={styles.fields}>
+				<p
+					class={styles.hint}
+					id="plant-photo-hint"
+				>
+					A web address starting with https, such as a photo from Wikimedia Commons, with the credit its licence asks for.
+				</p>
+				<label for="plant-image">Photo address</label>
+				<input
+					id="plant-image"
+					type="url"
+					aria-describedby="plant-photo-hint"
+					bind:value={form.image}
+				/>
+				<label for="plant-image-credit">Credit</label>
+				<input
+					id="plant-image-credit"
+					type="text"
+					bind:value={form.imageCredit}
+				/>
+				<label for="plant-image-page">Photo's page</label>
+				<input
+					id="plant-image-page"
+					type="url"
+					bind:value={form.imagePage}
+				/>
+			</div>
+		</details>
 	</div>
 
 	{#if error}<p

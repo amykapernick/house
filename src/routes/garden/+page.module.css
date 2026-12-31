@@ -1,5 +1,67 @@
 @import '@mixins';
 
+.tasks {
+	display: grid;
+	gap: 0.6em;
+	margin-bottom: 1.5em;
+
+	& h2,
+	& p {
+		margin: 0;
+	}
+
+	& ul {
+		display: grid;
+		gap: 0.5em;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	& li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.3em 1em;
+		padding: 0.6em 0.8em;
+		border: 1px solid var(--border);
+		border-radius: 0.5em;
+
+		& > span {
+			display: grid;
+			gap: 0.1em;
+		}
+	}
+
+	& button {
+
+		@include button_secondary;
+	}
+}
+
+.group {
+	display: grid;
+	gap: 0.6em;
+
+	& header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5em 1em;
+	}
+
+	& h3,
+	& p {
+		margin: 0;
+	}
+
+	& header button {
+
+		@include button_secondary;
+	}
+}
+
 .zones {
 	display: grid;
 	gap: 0.6em;

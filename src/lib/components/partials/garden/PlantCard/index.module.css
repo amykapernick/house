@@ -32,3 +32,27 @@
 	flex-wrap: wrap;
 	gap: 0.5em;
 }
+
+.photo {
+	width: 100%;
+	aspect-ratio: 3 / 2;
+	border-radius: 0.5em;
+	object-fit: cover;
+}
+
+.credit {
+	color: var(--text_secondary);
+	font-size: 0.85em;
+}
+
+.more {
+	& summary {
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	& p,
+	& ul {
+		margin: 0.5em 0 0;
+	}
+}

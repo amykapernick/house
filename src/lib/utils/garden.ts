@@ -1,5 +1,5 @@
 import { differenceInCalendarDays, format, parseISO } from 'date-fns';
-import type { Garden, GardenLog, GardenMoisture, GardenMutationResult, GardenPot } from '$types/generated';
+import type { Garden, GardenGroup, GardenLog, GardenMoisture, GardenMutationResult, GardenPot } from '$types/generated';
 import { DATE_FORMATS } from '$utils/dateFormats';
 import { getToken } from '$lib/auth';
 import fetchClientData, { clearCache, getGraphqlUrl } from '$utils/fetchClientData';
@@ -27,11 +27,25 @@ export const WATER_NEEDS: Option[] = [
 	{ value: `high`, label: `High` },
 ];
 
+// In Perth terms: full sun here means coping with a summer afternoon.
 export const SUN_LEVELS: Option[] = [
 	{ value: ``, label: `Not sure` },
 	{ value: `full`, label: `Full sun` },
 	{ value: `part`, label: `Part shade` },
 	{ value: `shade`, label: `Shade` },
+];
+
+export const SUN_HINT = `In Perth terms. Full sun means it copes with a summer afternoon in the sun. Part shade means morning sun, or shade in the afternoon.`;
+
+export const SUMMER_SUN_LEVELS: Option[] = [
+	{ value: ``, label: `Same as the rest of the year` },
+	...SUN_LEVELS.slice(2),
+];
+
+export const PLANTING_STATUSES: Option[] = [
+	{ value: `growing`, label: `Growing` },
+	{ value: `struggling`, label: `Struggling` },
+	{ value: `dead`, label: `Dead` },
 ];
 
 export const POT_TYPES: Option[] = [
@@ -58,14 +72,20 @@ const QUERY = `
 	query {
 		garden {
 			homeAssistantAvailable schedule rain
+			tasks { id kind title detail potIds }
 			zones { id name watering lastWatered lastMinutes pots }
+			groups { id name notes pots }
 			pots {
-				id name type location size sun zone zoneName dryAt wetAt notes lastWatered needsWater warnings
-				plants { id name }
+				id name type location size sun zone zoneName group groupName dryAt wetAt notes lastWatered needsWater warnings
+				plants { id name status notes advice }
 				moisture { at level reading wateredSince }
 				feed { weeks with last due status }
 			}
-			plants { id name botanicalName kind water sun lowPhosphorus feedWeeks feedWith plantMonths plantNow goodWith avoidWith notes pots }
+			plants {
+				id name botanicalName kind water sun summerSun lowPhosphorus feedWeeks feedWith plantMonths plantNow goodWith avoidWith notes pots
+				image { url credit page }
+				sources { title url }
+			}
 			log { id type at potId name minutes level reading source notes }
 		}
 	}
@@ -151,5 +171,15 @@ export function describeFeed(feed: GardenPot[`feed`], now: Date = new Date()): s
 	return feed.status === `soon` ? `Feed due in ${days} day${days === 1 ? `` : `s`}` : null;
 }
 
-/** Pots needing something, for the top of the page. */
+/** Pots needing something, so they sort first. */
 export const needsAttention = (pot: GardenPot): boolean => pot.needsWater || pot.feed?.status === `due`;
+
+/** What a task's "Log it" button records, if it has one. */
+export const taskLogType = (kind: string): string | null => ({ water: `water`, feed: `feed`, log: `feed` })[kind] ?? null;
+
+/** Pots under each group in the order groups come, then the rest under no heading. */
+export function groupPots<T extends Pick<GardenPot, `group`>>(pots: T[], groups: GardenGroup[]): { group: GardenGroup | null; pots: T[] }[] {
+	const sections = groups.map((group) => ({ group, pots: pots.filter((pot) => pot.group === group.id) }));
+	const ungrouped = pots.filter((pot) => !pot.group || !groups.some((group) => group.id === pot.group));
+	return [...sections, ...(ungrouped.length ? [{ group: null, pots: ungrouped }] : [])];
+}

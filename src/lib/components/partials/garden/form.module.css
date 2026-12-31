@@ -32,3 +32,20 @@
 .error {
 	color: var(--red);
 }
+
+.details summary {
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.planting {
+	display: grid;
+	gap: 0.4em;
+	padding: 0.6em 0;
+	border-top: 1px solid var(--border);
+
+	& p {
+		margin: 0;
+		font-weight: 700;
+	}
+}

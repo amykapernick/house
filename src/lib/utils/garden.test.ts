@@ -3,7 +3,7 @@ import type { GardenLog } from '$types/generated';
 
 vi.mock(`$lib/auth`, () => ({ getToken: async () => null }));
 
-const { describeFeed, describeLog, describeMoisture, describeWhen, splitList, toNumber } = await import(`./garden`);
+const { describeFeed, describeLog, describeMoisture, describeWhen, groupPots, splitList, taskLogType, toNumber } = await import(`./garden`);
 
 const now = new Date(`2026-12-30T12:00:00Z`);
 const log = (extra: Partial<GardenLog>): GardenLog => ({ id: `1`, type: `water`, at: ``, potId: null, name: `Zone 1`, minutes: null, level: null, reading: null, source: `manual`, notes: null, ...extra });
@@ -41,5 +41,21 @@ describe(`garden form values`, () => {
 		expect(toNumber(null)).toBeNull();
 		expect(toNumber(0)).toBe(0);
 		expect(toNumber(`2.5`)).toBe(2.5);
+	});
+});
+
+describe(`garden groups and tasks`, () => {
+	it(`puts pots under their group, then the rest, leaving out empty groups' pots but not the group`, () => {
+		const groups = [{ id: `veg`, name: `Veg planters`, notes: null, pots: [`a`] }, { id: `empty`, name: `Empty`, notes: null, pots: [] }];
+		const pots = [{ id: `a`, group: `veg` }, { id: `b`, group: null }, { id: `c`, group: `gone` }];
+		expect(groupPots(pots, groups)).toEqual([
+			{ group: groups[0], pots: [pots[0]] },
+			{ group: groups[1], pots: [] },
+			{ group: null, pots: [pots[1], pots[2]] },
+		]);
+	});
+
+	it(`only offers logging for tasks it can log`, () => {
+		expect([`water`, `feed`, `log`, `move`, `replant`].map(taskLogType)).toEqual([`water`, `feed`, `feed`, null, null]);
 	});
 });

@@ -4,8 +4,8 @@
 	import type { ModalAction } from '$parts/Modal/index.svelte';
 	import Select from '$parts/Select/index.svelte';
 	import PillCheckbox from '$parts/PillCheckbox/index.svelte';
-	import { gardenMutation, POT_TYPES, SUN_LEVELS, toNumber } from '$utils/garden';
-	import type { GardenPlant, GardenPot, GardenZone } from '$types/generated';
+	import { gardenMutation, PLANTING_STATUSES, POT_TYPES, SUN_HINT, SUN_LEVELS, toNumber } from '$utils/garden';
+	import type { GardenGroup, GardenPlant, GardenPot, GardenZone } from '$types/generated';
 	import styles from '../form.module.css';
 
 	let {
@@ -13,24 +13,28 @@
 		pot,
 		plants,
 		zones,
+		groups,
 		onSaved,
 	}: {
 		open?: boolean;
 		pot: GardenPot | null;
 		plants: GardenPlant[];
 		zones: GardenZone[];
+		groups: GardenGroup[];
 		onSaved: () => void;
 	} = $props();
 
-	const blank = { name: ``, type: `pot`, location: ``, size: ``, sun: ``, zone: ``, notes: `` };
+	type Planting = { plantId: string; status: string; notes: string };
+
+	const blank = { name: ``, type: `pot`, location: ``, size: ``, sun: ``, zone: ``, group: ``, notes: `` };
 	let form = $state({ ...blank });
-	let plantIds = $state<string[]>([]);
+	let plantings = $state<Planting[]>([]);
 	let dryAt = $state<string | number | null>(``);
 	let wetAt = $state<string | number | null>(``);
 	let saving = $state(false);
 	let error = $state(``);
 
-	const snapshot = () => JSON.stringify([form, plantIds, String(dryAt ?? ``), String(wetAt ?? ``)]);
+	const snapshot = () => JSON.stringify([form, plantings, String(dryAt ?? ``), String(wetAt ?? ``)]);
 	let initial = $state(``);
 	let unsaved = $derived(open && snapshot() !== initial);
 
@@ -43,9 +47,10 @@
 			size: pot?.size ?? ``,
 			sun: pot?.sun ?? ``,
 			zone: pot?.zone ?? ``,
+			group: pot?.group ?? ``,
 			notes: pot?.notes ?? ``,
 		};
-		plantIds = pot?.plants.map((plant) => plant.id) ?? [];
+		plantings = pot?.plants.map((plant) => ({ plantId: plant.id, status: plant.status, notes: plant.notes ?? `` })) ?? [];
 		dryAt = pot?.dryAt ?? ``;
 		wetAt = pot?.wetAt ?? ``;
 		error = ``;
@@ -53,9 +58,13 @@
 	});
 
 	let zoneOptions = $derived([{ value: ``, label: `By hand` }, ...zones.map((zone) => ({ value: zone.id, label: zone.name }))]);
+	let groupOptions = $derived([{ value: ``, label: `No group` }, ...groups.map((group) => ({ value: group.id, label: group.name }))]);
+	let plantNames = $derived(new Map(plants.map((plant) => [plant.id, plant.name])));
 
 	function togglePlant(id: string) {
-		plantIds = plantIds.includes(id) ? plantIds.filter((entry) => entry !== id) : [...plantIds, id];
+		plantings = plantings.some((entry) => entry.plantId === id)
+			? plantings.filter((entry) => entry.plantId !== id)
+			: [...plantings, { plantId: id, status: `growing`, notes: `` }];
 	}
 
 	async function run(name: string, signature: string, args: string, variables: Record<string, unknown>) {
@@ -73,7 +82,7 @@
 
 	const save = () => run(`saveGardenPot`, `$id: ID, $input: GardenPotInput!`, `id: $id, input: $input`, {
 		id: pot?.id ?? null,
-		input: { ...form, zone: form.zone || null, plantIds, dryAt: toNumber(dryAt), wetAt: toNumber(wetAt) },
+		input: { ...form, zone: form.zone || null, group: form.group || null, plantings, dryAt: toNumber(dryAt), wetAt: toNumber(wetAt) },
 	});
 
 	function remove() {
@@ -124,11 +133,18 @@
 			bind:value={form.size}
 		/>
 
+		<p
+			class={styles.hint}
+			id="pot-sun-hint"
+		>
+			{SUN_HINT} Go by how much sun this spot gets in summer.
+		</p>
 		<Select
 			id="pot-sun"
 			label="Sun"
 			bind:value={form.sun}
 			options={SUN_LEVELS}
+			aria-describedby="pot-sun-hint"
 		/>
 
 		<Select
@@ -138,19 +154,45 @@
 			options={zoneOptions}
 		/>
 
+		<Select
+			id="pot-group"
+			label="Group"
+			bind:value={form.group}
+			options={groupOptions}
+		/>
+
 		<fieldset class={styles.pills}>
 			<legend>Plants</legend>
 			{#each plants as plant (plant.id)}
 				<PillCheckbox
 					id="pot-plant-{plant.id}"
 					label={plant.name}
-					checked={plantIds.includes(plant.id)}
+					checked={plantings.some((entry) => entry.plantId === plant.id)}
 					onchange={() => togglePlant(plant.id)}
 				/>
 			{:else}
 				<p class={styles.hint}>Add plants on the Plants tab first.</p>
 			{/each}
 		</fieldset>
+
+		{#each plantings as planting (planting.plantId)}
+			<div class={styles.planting}>
+				<p id="pot-planting-{planting.plantId}">{plantNames.get(planting.plantId)}</p>
+				<Select
+					id="pot-planting-status-{planting.plantId}"
+					label="How it's doing"
+					bind:value={planting.status}
+					options={PLANTING_STATUSES}
+					aria-describedby="pot-planting-{planting.plantId}"
+				/>
+				<label for="pot-planting-notes-{planting.plantId}">Notes<span class="sr-only"> on {plantNames.get(planting.plantId)} in this pot</span></label>
+				<input
+					id="pot-planting-notes-{planting.plantId}"
+					type="text"
+					bind:value={planting.notes}
+				/>
+			</div>
+		{/each}
 
 		<p
 			class={styles.hint}
