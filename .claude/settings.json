@@ -1,13 +1,11 @@
 {
-  "permissions": {
-    "allow": [
-      "Bash(npx svelte-check *)",
-      "Bash(npx tsc --noEmit *)",
-      "Bash(npm view *)",
-      "Bash(npm install *)"
-    ],
-    "additionalDirectories": [
-      "/home/amy/functions"
-    ]
-  }
+	"permissions": {
+		"allow": [
+			"Bash(npx svelte-check *)",
+			"Bash(npx tsc --noEmit *)",
+			"Bash(npm view *)",
+			"Bash(npm install *)"
+		],
+		"additionalDirectories": ["/home/amy/dev/household_api"]
+	}
 }
