@@ -6,7 +6,7 @@ The API has its own `FEATURES.md` for GraphQL domains and endpoints. How things 
 
 **Keeping this up to date:** when a feature is added, changed or removed, update its line here and its own file in the same change. New sections get a new file.
 
-_Last reviewed: 30 December 2026_
+_Last reviewed: 31 December 2026_
 
 ## Sections
 
@@ -36,7 +36,7 @@ Every section needs a sign-in except Recipes and the dev pages. Home opens witho
 | --- | --- | --- |
 | [Budget](features/budget.md) | Budget, tracking, what-ifs and bank import | Built. Bank import being tested |
 | [Gifts](features/gifts.md) | Occasions, ideas, claims and purchases | Built. One bug to check |
-| [Garden](features/garden.md) | Pots, plants, watering, moisture and feeding | Built, not live yet |
+| [Garden](features/garden.md) | Pots, plants, watering, moisture and feeding | Live. Sensors and more of the garden next |
 
 ### Family
 
@@ -68,7 +68,6 @@ Every section needs a sign-in except Recipes and the dev pages. Home opens witho
 
 ## In progress
 
-- **[Garden](features/garden.md):** run the migration and deploy
 - **[Bank import](features/budget.md#in-progress):** work through the test checklist, then a design pass
 - **[Weekly articles](features/content.md#whats-changing):** choose what to do about the full Karakeep plan
 - **[Books](features/books.md):** an alternative to the library sync is being worked on

@@ -1,6 +1,6 @@
 # Garden
 
-**Status:** built on 30 December 2026, not live yet · [Index](../FEATURES.md)
+**Status:** built on 30 December 2026, live since 31 December 2026 · [Index](../FEATURES.md)
 
 ## What it does
 
@@ -17,11 +17,13 @@
 - Home Assistant only keeps about 10 days, so the API saves tap runs each time the page loads. If nobody opens it for 10 days, the runs in between are lost.
 - Moisture is dry, moist or wet, or a number from a meter. Each pot has its own dry and wet levels, because potting mixes read differently.
 
-## Before it goes live
+## Going live (31 December 2026)
 
-1. Run the PocketBase migration from the API repo. The page won't load without it.
-2. Deploy both repos.
-3. Add the real pots and plants, which tap waters each, and whether they use drippers or sprayers.
+- The migration ran on the household PocketBase, and both repos were deployed.
+- The first pots and plants were added: the veg planters and pots on the west side, now watered by hand, and the pots on zone 2. The rest of the garden comes later.
+- **Drippers or sprayers** go in a pot's notes, since there's no field for them. Every zone 2 pot has its own dripper.
+- **Zone 1** isn't linked to any pot at the moment. Its tap runs are still saved, but they don't count as watering for anything.
+- **Worth watching:** the rosemary and pomegranate are low-water, full-sun plants sitting in little sun on automatic watering, and the pomegranate's pot doesn't drain. That probably explains why both are struggling.
 
 ## Planned
 
