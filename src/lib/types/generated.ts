@@ -21,15 +21,6 @@ export type Activity = {
 	title: Scalars[`String`][`output`];
 };
 
-export type AddBookInput = {
-	author?: InputMaybe<Array<InputMaybe<Scalars[`String`][`input`]>>>;
-	isbn: Scalars[`String`][`input`];
-	name?: InputMaybe<Scalars[`String`][`input`]>;
-	series?: InputMaybe<Scalars[`String`][`input`]>;
-	seriesNumber?: InputMaybe<Scalars[`Float`][`input`]>;
-	thumbnail?: InputMaybe<Scalars[`String`][`input`]>;
-};
-
 export type AddRecipesToShoppingListResult = {
 	success: Scalars[`Boolean`][`output`];
 };
@@ -110,13 +101,6 @@ export type AuslanSign = {
 	tip: Scalars[`String`][`output`];
 };
 
-export type Author = {
-	books: Maybe<Array<Maybe<Book>>>;
-	name: Maybe<Scalars[`String`][`output`]>;
-	series: Maybe<Array<Maybe<Series>>>;
-	slug: Maybe<Scalars[`String`][`output`]>;
-};
-
 export type AvailableHouseArea = {
 	id: Scalars[`ID`][`output`];
 	name: Scalars[`String`][`output`];
@@ -141,20 +125,6 @@ export type BedroomTempPattern = {
 export type BinCollection = {
 	binType: Scalars[`String`][`output`];
 	nextDate: Scalars[`String`][`output`];
-};
-
-export type Book = {
-	asin: Maybe<Scalars[`String`][`output`]>;
-	audiobookShelf: Maybe<Scalars[`String`][`output`]>;
-	author: Maybe<Array<Maybe<Scalars[`String`][`output`]>>>;
-	calibre: Maybe<Scalars[`String`][`output`]>;
-	format: Maybe<Array<Maybe<Scalars[`String`][`output`]>>>;
-	id: Maybe<Scalars[`String`][`output`]>;
-	isbn: Maybe<Scalars[`String`][`output`]>;
-	name: Maybe<Scalars[`String`][`output`]>;
-	series: Maybe<Scalars[`String`][`output`]>;
-	seriesNumber: Maybe<Scalars[`Float`][`output`]>;
-	thumbnail: Maybe<Scalars[`String`][`output`]>;
 };
 
 export type BudgetBucket = {
@@ -1161,7 +1131,6 @@ export type Milestones = {
 };
 
 export type Mutation = {
-	addBook: Maybe<Book>;
 	addGiftIdeas: Maybe<GiftMutationResult>;
 	addRecipesToShoppingList: Maybe<AddRecipesToShoppingListResult>;
 	checkShoppingItem: Maybe<CheckShoppingItemResult>;
@@ -1229,11 +1198,6 @@ export type Mutation = {
 	updateSwimSkillStatus: Maybe<SwimSkill>;
 	updateTaskStatus: Maybe<CompleteTaskResult>;
 	updateVaccinationStatus: Maybe<VaccinationItem>;
-};
-
-
-export type MutationAddBookArgs = {
-	input: AddBookInput;
 };
 
 
@@ -1735,8 +1699,6 @@ export type PushSubscriptionResult = {
 export type Query = {
 	allergens: Array<Allergen>;
 	assets: Maybe<Array<Maybe<Asset>>>;
-	authors: Maybe<Array<Maybe<Author>>>;
-	books: Maybe<Array<Maybe<Book>>>;
 	budget: Maybe<Array<Maybe<BudgetItem>>>;
 	budgetBuckets: Maybe<Array<Maybe<BudgetBucket>>>;
 	budgetRules: Maybe<Array<Maybe<BudgetRule>>>;
@@ -1770,7 +1732,6 @@ export type Query = {
 	recipes: Maybe<RecipeList>;
 	resources: Maybe<Array<Maybe<Resource>>>;
 	schedule: Array<ScheduleBlock>;
-	series: Maybe<Array<Maybe<Series>>>;
 	shoppingList: Maybe<ShoppingList>;
 	smallHuman: Maybe<TrackerData>;
 	suppliers: Maybe<Array<Maybe<Supplier>>>;
@@ -2089,13 +2050,6 @@ export type SeasonalAlert = {
 	title: Scalars[`String`][`output`];
 	type: AlertType;
 	weeks_ahead: Scalars[`Int`][`output`];
-};
-
-export type Series = {
-	authors: Maybe<Array<Maybe<Author>>>;
-	books: Maybe<Array<Maybe<Book>>>;
-	name: Maybe<Scalars[`String`][`output`]>;
-	slug: Maybe<Scalars[`String`][`output`]>;
 };
 
 export type ShoppingItem = {
